@@ -1,9 +1,14 @@
-onlyBuiltDependencies:
-  - '@tailwindcss/oxide'
-  - esbuild
-  - lefthook
-  - sharp
-  - unrs-resolver
+allowBuilds:
+  '@tailwindcss/oxide': true
+  esbuild: true
+  lefthook: true
+  sharp: true
+  unrs-resolver: true
+
+overrides:
+  vite: ^7.3.7
+  esbuild: ^0.28.1
+  postcss: ^8.5.10
 
 # サプライチェーン攻撃対策: 公開から 7 日（分単位）経っていないバージョンは解決しない
 minimumReleaseAge: 10080

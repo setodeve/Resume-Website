@@ -65,7 +65,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
         with:
-          version: 10.33.3
+          version: 12.30.1
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
@@ -97,16 +97,16 @@ jobs:
 
           probe_dir="$(mktemp -d)"
           echo '{"private":true}' > "$probe_dir/package.json"
-          if pnpm --dir "$probe_dir" --registry "$registry" --fetch-retries=0 add \
+          if pnpm_config_fetch_retries=0 pnpm --dir "$probe_dir" --registry "$registry" add \
             --ignore-scripts @panda-guard/test-malicious > "$probe_dir/install.log" 2>&1; then
             echo "Takumi Guard allowed the test package to install"
             exit 1
           fi
           cat "$probe_dir/install.log"
-          grep -qF 'ERR_PNPM_FETCH_403' "$probe_dir/install.log"
+          grep -qE 'https://npm\.flatt\.tech/@panda-guard%2[fF]test-malicious.*403 Forbidden' "$probe_dir/install.log"
 
           # Fetch the site's dependencies again even when setup-node restored a store.
-          echo "npm_config_store_dir=$RUNNER_TEMP/takumi-guard-store" >> "$GITHUB_ENV"
+          echo "pnpm_config_store_dir=$RUNNER_TEMP/takumi-guard-store" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
       - name: Build with Next.js
