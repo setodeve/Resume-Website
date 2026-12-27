@@ -27,8 +27,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<Theme>(subscribe, getTheme, () => "dark");
 
   const toggleTheme = useCallback(() => {
+    const root = document.documentElement;
     const next: Theme = getTheme() === "dark" ? "light" : "dark";
-    document.documentElement.classList.toggle("dark", next === "dark");
+    // 描画前のテーマ復元ではアニメーションせず、ボタン操作から有効にする
+    root.classList.add("theme-transition");
+    root.classList.toggle("dark", next === "dark");
     try {
       localStorage.setItem("theme", next);
     } catch {}
