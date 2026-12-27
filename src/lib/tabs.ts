@@ -1,7 +1,7 @@
 export const TABS = [
-  { id: "articles", label: "記事" },
   { id: "works", label: "Works" },
   { id: "cv", label: "経歴" },
+  { id: "articles", label: "記事" },
 ] as const;
 
 export type TabId = (typeof TABS)[number]["id"];

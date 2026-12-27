@@ -1,9 +1,15 @@
 "use client";
 
+import { ArticleIcon, BriefcaseIcon, IdentificationCardIcon } from "@phosphor-icons/react";
 import { useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { DEFAULT_TAB, TAB_STORAGE_KEY, TABS, type TabId } from "@/lib/tabs";
 
 const TAB_CHANGE_EVENT = "tabchange";
+const tabIcons = {
+  works: BriefcaseIcon,
+  cv: IdentificationCardIcon,
+  articles: ArticleIcon,
+};
 
 function isTabId(value: string | undefined): value is TabId {
   return TABS.some((tab) => tab.id === value);
@@ -53,9 +59,10 @@ export default function ResumeTabs({ panels }: { panels: Record<TabId, ReactNode
 
   return (
     <>
-      <div role="tablist" className="mt-10 mb-2 flex flex-wrap gap-1.5">
+      <div role="tablist" aria-label="プロフィールの内容" className="mt-6 mb-3 flex border-b border-divider">
         {TABS.map(({ id, label }) => {
           const selected = id === current;
+          const Icon = tabIcons[id];
           return (
             <button
               key={id}
@@ -71,8 +78,9 @@ export default function ResumeTabs({ panels }: { panels: Record<TabId, ReactNode
               tabIndex={selected ? 0 : -1}
               onClick={() => selectTab(id)}
               onKeyDown={handleKeyDown}
-              className="resume-tab cursor-pointer rounded-lg border px-[16.8px] py-[5.6px] text-sm leading-[1.2] font-medium"
+              className="resume-tab -mb-px inline-flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-t-lg border-b-2 px-2 text-sm leading-tight font-semibold motion-safe:transition-colors sm:min-w-28 sm:flex-none sm:px-4 sm:text-base"
             >
+              <Icon size={18} aria-hidden className="shrink-0" />
               {label}
             </button>
           );

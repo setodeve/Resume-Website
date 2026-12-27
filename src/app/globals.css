@@ -58,7 +58,7 @@
  * data-tab がないときは記事タブ。
  */
 .resume-tab {
-  border-color: var(--divider);
+  border-bottom-color: transparent;
   color: var(--text);
 }
 .resume-tab:hover {
@@ -76,8 +76,9 @@
 :root[data-tab='works'] [data-tab-id='works'],
 :root[data-tab='cv'] [data-tab-id='cv'] {
   &.resume-tab {
-    border-color: var(--accent);
+    border-bottom-color: var(--accent);
     color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
   }
   &.resume-tab:hover {
     background: color-mix(in srgb, var(--accent) 12%, transparent);
