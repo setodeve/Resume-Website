@@ -15,6 +15,11 @@ on:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      verify_takumi_guard:
+        description: Verify Takumi Guard and build without deploying
+        type: boolean
+        default: false
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -25,7 +30,7 @@ permissions:
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: "pages"
+  group: ${{ inputs.verify_takumi_guard && 'takumi-guard-verification' || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -84,17 +89,37 @@ jobs:
           # If source files changed but packages didn't, rebuild from a prior cache.
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-
+      - name: Verify Takumi Guard blocks the test package
+        if: inputs.verify_takumi_guard
+        run: |
+          registry="$(pnpm config get registry)"
+          test "$registry" = "https://npm.flatt.tech/"
+
+          probe_dir="$(mktemp -d)"
+          echo '{"private":true}' > "$probe_dir/package.json"
+          if pnpm --dir "$probe_dir" --registry "$registry" --fetch-retries=0 add \
+            --ignore-scripts @panda-guard/test-malicious > "$probe_dir/install.log" 2>&1; then
+            echo "Takumi Guard allowed the test package to install"
+            exit 1
+          fi
+          cat "$probe_dir/install.log"
+          grep -qF 'ERR_PNPM_FETCH_403' "$probe_dir/install.log"
+
+          # Fetch the site's dependencies again even when setup-node restored a store.
+          echo "npm_config_store_dir=$RUNNER_TEMP/takumi-guard-store" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
       - name: Build with Next.js
         run: ${{ steps.detect-package-manager.outputs.runner }} next build
       - name: Upload artifact
+        if: '!inputs.verify_takumi_guard'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./out
 
   # Deployment job
   deploy:
+    if: '!inputs.verify_takumi_guard'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
