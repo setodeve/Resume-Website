@@ -9,6 +9,13 @@ overrides:
   vite: ^8.0.0
   esbuild: ^0.28.1
   postcss: ^8.5.10
+  'eslint-config-next>typescript:peer': '-'
+
+packageExtensions:
+  eslint-config-next:
+    dependencies:
+      # typescript-eslint still needs the TypeScript 6 compiler API.
+      typescript: 6.0.3
 
 # サプライチェーン攻撃対策: 公開から 7 日（分単位）経っていないバージョンは解決しない
 minimumReleaseAge: 10080
